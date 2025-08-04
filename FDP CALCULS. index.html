@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDP CALCULS - Calcul de fiche de paie</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7ff;
+            color: var(--dark);
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .form-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        button:hover {
+            background-color: var(--secondary);
+        }
+        .results {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .results h2 {
+            text-align: center;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .result-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        .result-item strong {
+            display: block;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        .next-month-btn {
+            background-color: var(--success);
+            margin-top: 2rem;
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>FDP CALCULS</h1>
+        <p>Calculatrice de fiche de paie en ligne</p>
+    </header>
+
+    <div class="container">
+        <!-- Section gauche : Données de base -->
+        <section class="form-section">
+            <h2>Données de base du salarié</h2>
+            <div class="form-group">
+                <label for="nom">Nom</label>
+                <input type="text" id="nom" placeholder="Dupont">
+            </div>
+            <div class="form-group">
+                <label for="prenom">Prénom</label>
+                <input type="text" id="prenom" placeholder="Jean">
+            </div>
+            <div class="form-group">
+                <label for="poste">Poste</label>
+                <input type="text" id="poste" placeholder="Développeur">
+            </div>
+            <div class="form-group">
+                <label for="date-entree">Date d'entrée</label>
+                <input type="date" id="date-entree">
+            </div>
+            <div class="form-group">
+                <label for="contrat">Type de contrat</label>
+                <select id="contrat">
+                    <option value="CDI">CDI</option>
+                    <option value="CDD">CDD</option>
+                    <option value="Interim">Intérim</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="salaire-brut">Salaire brut mensuel (€)</label>
+                <input type="number" id="salaire-brut" placeholder="2500">
+            </div>
+            <div class="form-group">
+                <label for="temps-travail">Temps de travail</label>
+                <select id="temps-travail">
+                    <option value="plein">Temps plein</option>
+                    <option value="partiel">Temps partiel</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="heures-prevues">Heures prévues</label>
+                <input type="number" id="heures-prevues" placeholder="151.67">
+            </div>
+            <div class="form-group">
+                <label for="heures-effectuees">Heures effectuées</label>
+                <input type="number" id="heures-effectuees" placeholder="151.67">
+            </div>
+            <div class="form-group">
+                <label for="taux-horaire">Taux horaire brut (€)</label>
+                <input type="number" id="taux-horaire" placeholder="16.5">
+            </div>
+            <div class="form-group">
+                <label for="periode-paie">Période de paie</label>
+                <input type="month" id="periode-paie">
+            </div>
+        </section>
+
+        <!-- Section droite : Données variables -->
+        <section class="form-section">
+            <h2>Données variables par mois</h2>
+            <div class="form-group">
+                <label for="heures-normales">Heures normales</label>
+                <input type="number" id="heures-normales" placeholder="151.67">
+            </div>
+            <div class="form-group">
+                <label for="heures-supp-25">Heures supplémentaires (+25%)</label>
+                <input type="number" id="heures-supp-25" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="heures-supp-50">Heures supplémentaires (+50%)</label>
+                <input type="number" id="heures-supp-50" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="absences">Absences (heures non payées)</label>
+                <input type="number" id="absences" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="primes">Primes (€)</label>
+                <input type="number" id="primes" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="avantages">Avantages en nature (€)</label>
+                <input type="number" id="avantages" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="frais">Remboursements de frais (€)</label>
+                <input type="number" id="frais" placeholder="0">
+            </div>
+
+            <h2 style="margin-top: 2rem;">Cotisations sociales</h2>
+            <div class="form-group">
+                <label for="cotisation-salarie">Part salariale (%)</label>
+                <input type="number" id="cotisation-salarie" value="22">
+            </div>
+            <div class="form-group">
+                <label for="cotisation-patronale">Part patronale (%)</label>
+                <input type="number" id="cotisation-patronale" value="42">
+            </div>
+
+            <button id="calculer-btn">Calculer la fiche de paie</button>
+        </section>
+    </div>
+
+    <!-- Résultats (masqué par défaut) -->
+    <section class="results" id="results">
+        <h2>Résultats de la fiche de paie</h2>
+        <div class="result-grid">
+            <div class="result-item">
+                <strong>Salaire brut</strong>
+                <span id="salaire-brut-result">0 €</span>
+            </div>
+            <div class="result-item">
+                <strong>Cotisations salariales</strong>
+                <span id="cotisations-salariales">0 €</span>
+            </div>
+            <div class="result-item">
+                <strong>Salaire net</strong>
+                <span id="salaire-net">0 €</span>
+            </div>
+            <div class="result-item">
+                <strong>Cotisations patronales</strong>
+                <span id="cotisations-patronales">0 €</span>
+            </div>
+            <div class="result-item">
+                <strong>Coût employeur</strong>
+                <span id="cout-employeur">0 €</span>
+            </div>
+            <div class="result-item">
+                <strong>Heures supplémentaires</strong>
+                <span id="heures-supp-result">0 h</span>
+            </div>
+        </div>
+
+        <button class="next-month-btn" id="next-month-btn">Calcul du mois suivant</button>
+    </section>
+
+    <script>
+        // Variables pour le cumul sur 3 mois
+        let cumulSalaireBrut = 0;
+        let cumulSalaireNet = 0;
+        let cumulCotisationsSalariales = 0;
+        let cumulCotisationsPatronales = 0;
+        let cumulHeuresTravaillees = 0;
+        let cumulHeuresSupp = 0;
+        let currentMonth = 1;
+
+        // Calculer la fiche de paie
+        document.getElementById('calculer-btn').addEventListener('click', function() {
+            // Récupérer les valeurs
+            const salaireBrut = parseFloat(document.getElementById('salaire-brut').value) || 0;
+            const heuresSupp25 = parseFloat(document.getElementById('heures-supp-25').value) || 0;
+            const heuresSupp50 = parseFloat(document.getElementById('heures-supp-50').value) || 0;
+            const tauxHoraire = parseFloat(document.getElementById('taux-horaire').value) || 0;
+            const primes = parseFloat(document.getElementById('primes').value) || 0;
+            const cotisationSalariale = parseFloat(document.getElementById('cotisation-salarie').value) || 22) / 100;
+            const cotisationPatronale = parseFloat(document.getElementById('cotisation-patronale').value || 42) / 100;
+
+            // Calculs
+            const salaireBrutTotal = salaireBrut + (heuresSupp25 * tauxHoraire * 1.25) + (heuresSupp50 * tauxHoraire * 1.5) + primes;
+            const cotisationsSalariales = salaireBrutTotal * cotisationSalariale;
+            const salaireNet = salaireBrutTotal - cotisationsSalariales;
+            const cotisationsPatronales = salaireBrutTotal * cotisationPatronale;
+            const coutEmployeur = salaireBrutTotal + cotisationsPatronales;
+            const totalHeuresSupp = heuresSupp25 + heuresSupp50;
+
+            // Mise à jour des cumuls
+            cumulSalaireBrut += salaireBrutTotal;
+            cumulSalaireNet += salaireNet;
+            cumulCotisationsSalariales += cotisationsSalariales;
+            cumulCotisationsPatronales += cotisationsPatronales;
+            cumulHeuresSupp += totalHeuresSupp;
+
+            // Afficher les résultats
+            document.getElementById('salaire-brut-result').textContent = salaireBrutTotal.toFixed(2) + ' €';
+            document.getElementById('cotisations-salariales').textContent = cotisationsSalariales.toFixed(2) + ' €';
+            document.getElementById('salaire-net').textContent = salaireNet.toFixed(2) + ' €';
+            document.getElementById('cotisations-patronales').textContent = cotisationsPatronales.toFixed(2) + ' €';
+            document.getElementById('cout-employeur').textContent = coutEmployeur.toFixed(2) + ' €';
+            document.getElementById('heures-supp-result').textContent = totalHeuresSupp + ' h';
+
+            // Afficher la section résultats
+            document.getElementById('results').style.display = 'block';
+
+            // Scroll vers les résultats
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Bouton "Mois suivant"
+        document.getElementById('next-month-btn').addEventListener('click', function() {
+            currentMonth++;
+            if (currentMonth <= 3) {
+                alert(`Mois ${currentMonth} calculé ! Les cumuls sont mis à jour.`);
+                // Réinitialiser les champs (optionnel)
+                document.getElementById('heures-supp-25').value = '';
+                document.getElementById('heures-supp-50').value = '';
+                document.getElementById('primes').value = '';
+                // Recalculer automatiquement si besoin
+            } else {
+                alert('Vous avez atteint le cumul sur 3 mois.');
+            }
+        });
+    </script>
+</body>
+</html>
